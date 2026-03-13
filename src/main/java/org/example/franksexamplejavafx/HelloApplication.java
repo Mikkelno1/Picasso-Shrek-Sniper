@@ -10,6 +10,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
+import javafx.scene.media.AudioClip;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.*;
 import javafx.scene.shape.Polygon;
@@ -17,11 +18,9 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
-
 import java.io.IOException;
 import java.util.*;
 import java.util.List;
-
 import javafx.scene.image.Image;
 
 
@@ -41,16 +40,24 @@ public class HelloApplication extends Application implements EventHandler
     //counters and numbers
     int counter = 0;
     double timeStart = System.currentTimeMillis();
-    int shrekSpeed = 500;
+    int shrekSpeed = 750;
     Random random = new Random();
 
-    //button images
-    Image shrek = new Image("file:C:\\Users\\Mikkel  Norinder\\Exercism\\java\\FranksExampleJAVAFX\\shrek-removebg-preview.png");
+    //button images "file:C:\\Users\\spili\\IdeaProjects\\Picasso-Shrek-Sniper\\src\\main\\resources\\shrek-removebg-preview.png"
+    Image shrek = new Image(HelloApplication.class.getResource("/shrek-removebg-preview.png").toExternalForm()); // foran png eller andre filer signalere at den skal kigge i resource folder
     ImageView imageView;
-    Image angryShrek = new Image("file:C:\\Users\\Mikkel  Norinder\\Exercism\\java\\FranksExampleJAVAFX\\shrekReddie.png");
+    Image angryShrek = new Image(HelloApplication.class.getResource("/shrekReddie.png").toExternalForm());
+
+    //sound Effects
+    AudioClip dmgSound = new AudioClip(HelloApplication.class.getResource("/donkey-shrek.wav").toExternalForm());
+    //HelloApplication.class kører før getClass() så programmet chrasher ikke fordi toExternalForm ikke kan finde en fil og retunere null
+    //toExternalForm() returnere en URL i form af en String og ikke et URL objekt som toURL
 
     //list
     List<Shape> shapesList = new ArrayList<>();
+
+    public HelloApplication() throws IOException {
+    }
 
     /**
      * Creates and returns a rectangle
@@ -100,6 +107,7 @@ public class HelloApplication extends Application implements EventHandler
     {
         return new Color(random.nextDouble(), random.nextDouble(), random.nextDouble(), random.nextDouble());
     }
+
 
     /**
      * Changes button and label position
@@ -225,7 +233,7 @@ public class HelloApplication extends Application implements EventHandler
         btnClick.setGraphic(imageView);
         btnClick.setLayoutX(250);
         btnClick.setLayoutY(350);
-        btnClick.setOnAction(this::handle);
+        btnClick.setOnAction(this);
         btnClick.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
         btnClick.setOnMouseClicked(this::changeImage);
 
@@ -252,6 +260,7 @@ public class HelloApplication extends Application implements EventHandler
         {
             imageView.setImage(angryShrek);
             shrekChangeTimer.start();
+            dmgSound.play();
         }
     }
 

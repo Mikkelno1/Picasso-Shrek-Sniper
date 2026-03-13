@@ -12,6 +12,7 @@ module org.example.franksexamplejavafx {
     requires com.almasb.fxgl.all;
     requires java.sql;
     requires java.desktop;
+    requires javafx.media;
 
     opens org.example.franksexamplejavafx to javafx.fxml;
     exports org.example.franksexamplejavafx;
