@@ -1,0 +1,289 @@
+package org.example.franksexamplejavafx;
+
+import javafx.animation.AnimationTimer;
+import javafx.application.Application;
+import javafx.event.Event;
+import javafx.event.EventHandler;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.*;
+import javafx.scene.shape.Polygon;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Shape;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.util.*;
+import java.util.List;
+
+import javafx.scene.image.Image;
+
+
+
+public class HelloApplication extends Application implements EventHandler
+{
+    //buttons, fields and panes
+    Label tfData = new Label();
+    Button btnClick;
+
+    //screen
+    Pane pane = new Pane();
+    Rectangle2D screenSize = Screen.getPrimary().getVisualBounds();
+    double width = screenSize.getWidth();
+    double height = screenSize.getHeight();
+
+    //counters and numbers
+    int counter = 0;
+    double timeStart = System.currentTimeMillis();
+    int shrekSpeed = 500;
+    Random random = new Random();
+
+    //button images
+    Image shrek = new Image("file:C:\\Users\\Mikkel  Norinder\\Exercism\\java\\FranksExampleJAVAFX\\shrek-removebg-preview.png");
+    ImageView imageView;
+    Image angryShrek = new Image("file:C:\\Users\\Mikkel  Norinder\\Exercism\\java\\FranksExampleJAVAFX\\shrekReddie.png");
+
+    //list
+    List<Shape> shapesList = new ArrayList<>();
+
+    /**
+     * Creates and returns a rectangle
+     */
+    private Rectangle createRectangle()
+    {
+        Rectangle rectangle = new Rectangle(random.nextInt(300),random.nextInt(300));
+        rectangle.setLayoutX(random.nextDouble(width));
+        rectangle.setLayoutY(random.nextDouble(height));
+        rectangle.setFill(randomColor());
+
+        return rectangle;
+    }
+
+    /**
+     * Creates and returns a polygon
+     */
+    private Polygon createPolygon()
+    {
+        Polygon polygon = new Polygon(
+                random.nextInt(300),random.nextInt(300),random.nextInt(300),
+                random.nextInt(300),random.nextInt(300),random.nextInt(300));
+        polygon.setLayoutX(random.nextDouble(width));
+        polygon.setLayoutY(random.nextDouble(height));
+        polygon.setFill(randomColor());
+
+        return polygon;
+    }
+
+    /**
+     * Creates and returns a circle
+     */
+    private Circle createCircle()
+    {
+        Circle circle = new Circle(random.nextInt(300),random.nextInt(300),random.nextInt(300));
+        circle.setCenterX(random.nextDouble(width));
+        circle.setCenterY(random.nextDouble(height));
+        circle.setFill(randomColor());
+
+        return circle;
+    }
+
+    /**
+     * Creates and returns a random color
+     */
+    private Color randomColor()
+    {
+        return new Color(random.nextDouble(), random.nextDouble(), random.nextDouble(), random.nextDouble());
+    }
+
+    /**
+     * Changes button and label position
+     */
+    AnimationTimer buttonLabelTimer = new AnimationTimer()
+    {
+        double previousTime = -1;
+        @Override
+        public void handle(long l)
+        {
+            double currentTime = System.currentTimeMillis();
+            if (currentTime - previousTime >= shrekSpeed)
+            {
+                btnClick.setLayoutX(random.nextDouble(width-100));
+                btnClick.setLayoutY(random.nextDouble(height-100));
+                tfData.setLayoutX(random.nextDouble(width-100));
+                tfData.setLayoutY(random.nextDouble(height-100));
+                previousTime = currentTime;
+            }
+        }
+        @Override
+        public void start()
+        {
+            super.start();
+            previousTime = System.currentTimeMillis();
+        }
+        @Override
+        public void stop()
+        {
+            super.stop();
+            previousTime = -1;
+        }
+    };
+
+    /**
+     * Changes button sprite
+     */
+    AnimationTimer shrekChangeTimer = new AnimationTimer()
+    {
+        double previousTime = -1;
+        @Override
+        public void handle(long l)
+        {
+            double currentTime = System.currentTimeMillis();
+            if (currentTime - previousTime >= 1000)
+            {
+                previousTime = currentTime;
+                if (imageView.getImage().equals(angryShrek))
+                {
+                    imageView.setImage(shrek);
+                    stop();
+                }
+            }
+        }
+
+        @Override
+        public void start()
+        {
+            super.start();
+            previousTime = System.currentTimeMillis();
+        }
+        @Override
+        public void stop()
+        {
+            super.stop();
+            previousTime = -1;
+        }
+    };
+
+
+    /**
+     * Creates random objects
+     */
+    AnimationTimer createRandomObjectsTimer = new AnimationTimer()
+    {
+        @Override
+        public void handle(long l)
+        {
+            int randomNumber = random.nextInt(3);
+
+            if (randomNumber == 0)
+            {
+                Rectangle rectangle = createRectangle();
+                pane.getChildren().add(rectangle);
+                shapesList.add(rectangle);
+            }
+            if (randomNumber == 1)
+            {
+                Circle circle = createCircle();
+                pane.getChildren().add(circle);
+                shapesList.add(circle);
+            }
+
+            if (randomNumber == 2)
+            {
+                Polygon polygon = createPolygon();
+                pane.getChildren().add(polygon);
+                shapesList.add(polygon);
+            }
+
+            if (shapesList.size() > 500)
+            {
+                Shape shape = shapesList.getFirst();
+                pane.getChildren().remove(shape);
+                shapesList.removeFirst();
+            }
+            btnClick.toFront();
+            tfData.toFront();
+        }
+    };
+
+
+    /**
+     * Defines the initial layout
+     */
+    @Override
+    public void start(Stage stage) throws IOException
+    {
+        imageView = new ImageView(shrek);
+        btnClick = new Button();
+        imageView.setFitHeight(shrek.getHeight() *0.25);
+        imageView.setFitWidth(shrek.getWidth() *0.25);
+        btnClick.setGraphic(imageView);
+        btnClick.setLayoutX(250);
+        btnClick.setLayoutY(350);
+        btnClick.setOnAction(this::handle);
+        btnClick.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+        btnClick.setOnMouseClicked(this::changeImage);
+
+        tfData = new Label();
+        tfData.setLayoutX(250);
+        tfData.setLayoutY(250);
+
+        pane = new Pane();
+        Scene scene = new Scene(pane, 500 , 500);
+        stage.setMaximized(true);
+        pane.getChildren().addAll(tfData, btnClick);
+
+        stage.setTitle("Picasso Shrek Sn!per!");
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    /**
+     * Changes button sprite
+     */
+    public void changeImage(Event event)
+    {
+        if(imageView.getImage().equals(shrek))
+        {
+            imageView.setImage(angryShrek);
+            shrekChangeTimer.start();
+        }
+    }
+
+    /**
+     * Defines game state
+     */
+    @Override
+    public void handle(Event event)
+    {
+        counter++;
+        if (counter == 0)
+        {
+            System.out.println(timeStart);
+        }
+        if (counter == 1)
+        {
+            createRandomObjectsTimer.start();
+            buttonLabelTimer.start();
+        }
+        if(counter == 10)
+        {
+            double timeEnd = System.currentTimeMillis();
+            createRandomObjectsTimer.stop();
+            buttonLabelTimer.stop();
+            shrekChangeTimer.stop();
+            btnClick.toFront();
+            tfData.toFront();
+            btnClick.setLayoutX(width/2);
+            btnClick.setLayoutY(height/2);
+            tfData.setLayoutX((width/2)-50);
+            tfData.setLayoutY((height/2)-50);
+            tfData.setText("UwW gayboiiii gut win heres ur time " + (timeEnd - timeStart) / 1000);
+        }
+    }
+}
