@@ -5,6 +5,7 @@ import javafx.application.Application;
 import javafx.event.Event;
 import javafx.event.EventHandler;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.ImageCursor;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -43,14 +44,21 @@ public class HelloApplication extends Application implements EventHandler
     int shrekSpeed = 750;
     Random random = new Random();
 
-    //button images "file:C:\\Users\\spili\\IdeaProjects\\Picasso-Shrek-Sniper\\src\\main\\resources\\shrek-removebg-preview.png"
+    //images
     Image shrek = new Image(HelloApplication.class.getResource("/shrek-removebg-preview.png").toExternalForm()); // foran png eller andre filer signalere at den skal kigge i resource folder
     ImageView imageView;
     Image angryShrek = new Image(HelloApplication.class.getResource("/shrekReddie.png").toExternalForm());
+    Image crossHairImg = new Image(HelloApplication.class.getResource("/RedCrossHair.png").toExternalForm());
+    // setter midtpunktet af crosshaired som der hvor man klikker
+    ImageCursor crossHair = new ImageCursor(crossHairImg,crossHairImg.getWidth() / 2, crossHairImg.getHeight() / 2);
+
 
     //sound Effects
+    AudioClip bgMusic = new AudioClip(HelloApplication.class.getResource("/bgMusic.wav").toExternalForm());
     AudioClip dmgSound = new AudioClip(HelloApplication.class.getResource("/donkey-shrek.wav").toExternalForm());
+    AudioClip gunShot = new AudioClip(HelloApplication.class.getResource("/pistolShot.wav").toExternalForm());
     //HelloApplication.class kører før getClass() så programmet chrasher ikke fordi toExternalForm ikke kan finde en fil og retunere null
+    //getClass kører først når den bliver kaldt i Start metoden
     //toExternalForm() returnere en URL i form af en String og ikke et URL objekt som toURL
 
     //list
@@ -125,6 +133,7 @@ public class HelloApplication extends Application implements EventHandler
                 btnClick.setLayoutY(random.nextDouble(height-100));
                 tfData.setLayoutX(random.nextDouble(width-100));
                 tfData.setLayoutY(random.nextDouble(height-100));
+                if (!bgMusic.isPlaying()) {bgMusic.play();}
                 previousTime = currentTime;
             }
         }
@@ -237,6 +246,9 @@ public class HelloApplication extends Application implements EventHandler
         btnClick.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
         btnClick.setOnMouseClicked(this::changeImage);
 
+        bgMusic.setVolume(0.25);
+        gunShot.setVolume(0.2);
+
         tfData = new Label();
         tfData.setLayoutX(250);
         tfData.setLayoutY(250);
@@ -245,6 +257,9 @@ public class HelloApplication extends Application implements EventHandler
         Scene scene = new Scene(pane, 500 , 500);
         stage.setMaximized(true);
         pane.getChildren().addAll(tfData, btnClick);
+
+        scene.setCursor(crossHair);
+        scene.setOnMouseClicked(e-> gunShot.play());
 
         stage.setTitle("Picasso Shrek Sn!per!");
         stage.setScene(scene);
@@ -256,6 +271,7 @@ public class HelloApplication extends Application implements EventHandler
      */
     public void changeImage(Event event)
     {
+        gunShot.play();
         if(imageView.getImage().equals(shrek))
         {
             imageView.setImage(angryShrek);
